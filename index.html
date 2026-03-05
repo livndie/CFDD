@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>CFDD - SCR Analysis</title>
+    <style>
+        body{
+        font-family: sans-serif;
+        margin: 40px;
+        background-color: #f4f4f9;
+        }
+        .container{
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .result{
+        margin-top: 20px;
+        padding: 15px;
+        border-left: 5px solid #007bff;
+        background: #e9f3ff;
+        display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Custom Flight Data Dashboard (CFDD)</h2>
+        <p>Upload flight data (.csv) for validation and analysis.</p>
+
+        <input type="file" id="csvFile" accept=".csv">
+        <button onclick="uploadFile()">Run Analysis</button>
+
+        <div id="resultArea" class="result">
+            <h3>Analysis Report</h3>
+            <pre id="jsonOutput"></pre>
+        </div>
+    </div>
+
+    <script>
+        async function uploadFile(){
+            const fileInput = document.getElementById('csvFile');
+            if (fileInput.files.length === 0) return alert("Please select a file!");
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            //sending data to FastAPI backend
+            const response = await fetch("http://127.0.0.1:8000/upload-and-report/",{
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+            document.getElementById('resultArea').style.display = 'block';
+            document.getElementById('jsonOutput').innerText = JSON.stringify(data.report, null, 2);
+        }
+    </script>
+
+</body>
+</html>
